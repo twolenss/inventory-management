@@ -213,10 +213,7 @@ console.log("Created product from API:", createdProduct.product);
             <p className="text-sm text-secondary-text">
               {isAddMode ? "Fill in product details" : "Update product information"}
             </p>
-            {/* COMMENT: Note about simplified data structure */}
-            <p className="mt-1 text-xs text-secondary-text/70">
-              Note: Only name and price are saved (id is auto-generated)
-            </p>
+           
           </div>
         </div>
       </div>

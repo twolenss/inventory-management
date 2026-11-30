@@ -12,6 +12,7 @@ import EditProduct from "./pages/EditProduct";
 import useProducts from "./hooks/useProducts";
 import Layout from "./layout/Layout";
 import ProtectedRoute from "../src/components/ProtectedRoutes";
+import AdminRoutes from "../src/components/AdminRoutes";
 
 function App() {
   const { product, error, isLoading, updProduct, createdProduct, deletedProduct } = useProducts();
@@ -34,8 +35,22 @@ function App() {
           <Route path="products">
             <Route index element={<Products product={product} error={error} isLoading={isLoading} deletedProduct={deletedProduct} />} />
             <Route path=":id" element={<ProductsDetails />} />
-            <Route path="add" element={<AddProduct createdProduct={createdProduct} />} />
-            <Route path=":id/edit" element={<EditProduct updProduct={updProduct} />} />
+            <Route
+              path="add"
+              element={
+                <AdminRoutes>
+                  <AddProduct createdProduct={createdProduct} />
+                </AdminRoutes>
+              }
+            />
+            <Route
+              path=":id/edit"
+              element={
+                <AdminRoutes>
+                  <EditProduct updProduct={updProduct} />
+                </AdminRoutes>
+              }
+            />
           </Route>
           <Route path="categories" element={<Categories product={product} />} />
         </Route>

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate,Link } from "react-router-dom";
 import { login } from "../services/authService";
-import Register from "./Register";
 import { Eye, EyeOff, LockKeyhole, Mail, Package } from "lucide-react";
 
 function Login() {
