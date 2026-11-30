@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,Link } from "react-router-dom";
 import { login } from "../services/authService";
+import Register from "./Register";
 import { Eye, EyeOff, LockKeyhole, Mail, Package } from "lucide-react";
 
 function Login() {
@@ -89,6 +90,12 @@ function Login() {
               Forgot password?
             </Link> */}
           </div>
+        <p className="text-center text-sm text-secondary-text">
+           Don't have an account?{" "}
+            <Link to="/register" className="font-semibold text-primary-text hover:text-accent-warm">
+              Sign up
+            </Link>
+          </p>
 
           {error && <p className="text-sm text-red-500">{error}</p>}
           <button
