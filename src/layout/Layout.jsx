@@ -1,9 +1,8 @@
 import Navbar from "../components/Navbar";
-import { Outlet, useLocation } from "react-router-dom";
-import { Home, Package, Tag, ChevronRight } from "lucide-react";
+import { Outlet } from "react-router-dom";
+import { Package, } from "lucide-react";
 
 function Layout() {
-  const location = useLocation();
   
   // // Generate breadcrumbs based on current path
   // const getBreadcrumbs = () => {
