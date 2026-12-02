@@ -1,18 +1,92 @@
-# React + Vite
+# Inventory Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive web application for managing product inventory. It includes authenticated access, role-based controls for inventory changes, and product management views.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- User registration and login
+- Protected application routes
+- Admin-only product creation and editing
+- Dashboard, inventory, product detail, and category views
+- Responsive desktop and mobile navigation
+- Local REST-style development data service
 
-## React Compiler
+## Built with
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- React 19 and Vite
+- React Router
+- Tailwind CSS 4
+- Lucide React and SweetAlert2
+- JSON Server
 
-Note: This will impact Vite dev & build performances.
+## Getting started
 
-## Expanding the ESLint configuration
+Install a current LTS version of [Node.js](https://nodejs.org/), then install project dependencies:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+```
+
+Start the local data service in one terminal:
+
+```bash
+npm run server
+```
+
+It runs at `http://localhost:5002` and uses `data/product.json`.
+
+In a second terminal, start the application:
+
+```bash
+npm run dev
+```
+
+Open the address Vite displays, usually `http://localhost:5173`.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Starts the development server. |
+| `npm run server` | Starts JSON Server on port 5002. |
+| `npm run build` | Creates the production build. |
+| `npm run preview` | Previews the production build locally. |
+| `npm run lint` | Runs ESLint checks. |
+
+## Routes
+
+| Route | Description |
+| --- | --- |
+| `/login` | Sign-in page. |
+| `/register` | Account registration page. |
+| `/` | Protected dashboard. |
+| `/products` | Product inventory. |
+| `/products/add` | Admin-only product creation. |
+| `/products/:id` | Product details. |
+| `/products/:id/edit` | Admin-only product editor. |
+| `/categories` | Product categories. |
+
+## Project structure
+
+```text
+src/
+├── components/   # Shared UI and route guards
+├── hooks/        # Product data hooks
+├── layout/       # Main authenticated app layout
+├── pages/        # Login, register, dashboard, and inventory pages
+├── services/     # Product API requests
+├── styles/       # Design-system helpers
+├── App.jsx       # Router configuration
+└── index.css     # Global styles and Tailwind theme
+
+data/
+└── product.json  # Local development data
+```
+
+## Development note
+
+JSON Server is for local development only. A production deployment should use a secured backend with persistent storage, server-side validation, and enforced authentication and authorization.
+
+## License
+
+This project is private and is not currently licensed for external use.

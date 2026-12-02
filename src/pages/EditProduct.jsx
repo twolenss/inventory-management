@@ -56,7 +56,7 @@ function EditProduct({ updProduct }) {
     return await updProduct(formData, id);
   };
 
-  return <ProductForm mode="edit" initialData={product} onSubmit={handleUpdate} />;
+  return <ProductForm key={product.id} mode="edit" initialData={product} onSubmit={handleUpdate} />;
 }
 
 export default EditProduct;
