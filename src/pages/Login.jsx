@@ -3,7 +3,7 @@ import { useNavigate,Link } from "react-router-dom";
 import { login } from "../services/authService";
 import { Eye, EyeOff, LockKeyhole, Mail, Package } from "lucide-react";
 
-function Login() {
+function Login({ onLogin }) {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ email: "", password: "", remember: false });
@@ -21,6 +21,7 @@ function Login() {
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
+      onLogin(data.token);
 
       navigate("/", { replace: true });
     } catch (error) {

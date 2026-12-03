@@ -1,7 +1,7 @@
 import { getProducts, createProduct, updateProduct, deleteProduct } from "../services/productService";
 import { useEffect, useState } from "react";
 
-const useProducts = () => {
+const useProducts = (token) => {
   const [product, setProduct] = useState([]);
   const [error, setError] = useState(null);
   const [isLoading, setLoading] = useState(true);
@@ -19,8 +19,10 @@ const useProducts = () => {
         setLoading(false);
       }
     };
-    fetchProducts();
-  }, []);
+    if (token) {
+      fetchProducts();
+    }
+  }, [token]);
 
   const createdProduct = async (product) => {
     const createdProduct = await createProduct(product);

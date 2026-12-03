@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./App.css";
 import Dashboard from "./pages/Dashboard";
@@ -14,12 +15,13 @@ import ProtectedRoute from "../src/components/ProtectedRoutes";
 import AdminRoutes from "../src/components/AdminRoutes";
 
 function App() {
-  const { product, error, isLoading, updProduct, createdProduct, deletedProduct } = useProducts();
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
+  const { product, error, isLoading, updProduct, createdProduct, deletedProduct } = useProducts(token);
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<Login onLogin={setToken} />} />
         <Route path="/register" element={<Register />} />
         <Route
           path="/"
