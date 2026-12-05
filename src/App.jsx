@@ -9,6 +9,8 @@ import Categories from "./pages/Categories";
 import ProductsDetails from "./pages/ProductDetails";
 import AddProduct from "./pages/AddProduct";
 import EditProduct from "./pages/EditProduct";
+import AddCategory from "./pages/AddCategory";
+import EditCategory from "./pages/EditCategory";
 import useProducts from "./hooks/useProducts";
 import Layout from "./layout/Layout";
 import ProtectedRoute from "../src/components/ProtectedRoutes";
@@ -53,7 +55,25 @@ function App() {
               }
             />
           </Route>
-          <Route path="categories" element={<Categories product={product} />} />
+          <Route path="categories">
+            <Route index element={<Categories product={product} />} />
+            <Route
+              path="add"
+              element={
+                <AdminRoutes>
+                  <AddCategory />
+                </AdminRoutes>
+              }
+            />
+            <Route
+              path=":id/edit"
+              element={
+                <AdminRoutes>
+                  <EditCategory />
+                </AdminRoutes>
+              }
+            />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>
