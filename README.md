@@ -65,6 +65,7 @@ Open the address Vite displays, usually `http://localhost:5173`.
 | `/products/:id` | Product details. |
 | `/products/:id/edit` | Admin-only product editor. |
 | `/categories` | Product categories. |
+| `/categories/:id` | Category details and products in that category. |
 | `/categories/add` | Admin-only category creation. |
 | `/categories/:id/edit` | Admin-only category editor. |
 

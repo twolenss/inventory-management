@@ -1,22 +1,6 @@
+import { getAuthHeaders, handleResponse } from "./apiClient";
+
 const BASE_URL = "/api/products";
-function getAuthHeaders() {
-  const token = localStorage.getItem("token");
-
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  };
-}
-async function handleResponse(response) {
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(data?.message || "Request failed");
-  }
-  if (response.status === 204) return null;
-
-  return data;
-}
 
 export async function getProducts(categoryId) {
   const params = new URLSearchParams({

@@ -1,27 +1,51 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteCategory, getCategories } from "../services/categoryService";
+
+const getCategoryList = async () => {
+  const data = await getCategories();
+  return data.categories || [];
+};
 
 const useCategories = () => {
   const [categories, setCategories] = useState([]);
   const [error, setError] = useState(null);
   const [isLoading, setLoading] = useState(true);
 
-  const loadCategories = useCallback(async () => {
+  useEffect(() => {
+    let active = true;
+
+    getCategoryList()
+      .then((categoryList) => {
+        if (active) {
+          setError(null);
+          setCategories(categoryList);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err.message || "An error occurred while fetching categories");
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const refreshCategories = async () => {
+    setLoading(true);
+    setError(null);
+
     try {
-      setLoading(true);
-      setError(null);
-      const data = await getCategories();
-      setCategories(data.categories || []);
+      setCategories(await getCategoryList());
     } catch (err) {
       setError(err.message || "An error occurred while fetching categories");
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    loadCategories();
-  }, [loadCategories]);
+  };
 
   const deletedCategory = async (id) => {
     try {
@@ -33,7 +57,7 @@ const useCategories = () => {
     }
   };
 
-  return { categories, error, isLoading, deletedCategory, refreshCategories: loadCategories };
+  return { categories, error, isLoading, deletedCategory, refreshCategories };
 };
 
 export default useCategories;

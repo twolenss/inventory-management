@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./App.css";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Products from "./pages/Products";
 import Categories from "./pages/Categories";
+import CategoryDetails from "./pages/CategoryDetails";
 import ProductsDetails from "./pages/ProductDetails";
 import AddProduct from "./pages/AddProduct";
 import EditProduct from "./pages/EditProduct";
@@ -23,11 +24,10 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to={token ? "/app" : "/login"} replace />} />
         <Route path="/login" element={<Login onLogin={setToken} />} />
         <Route path="/register" element={<Register />} />
         <Route
-          path="/app"
+          path="/"
           element={
             <ProtectedRoute>
               <Layout />
@@ -58,6 +58,7 @@ function App() {
           </Route>
           <Route path="categories">
             <Route index element={<Categories product={product} />} />
+            <Route path=":id" element={<CategoryDetails />} />
             <Route
               path="add"
               element={

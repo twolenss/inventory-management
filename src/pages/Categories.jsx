@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import Swal from "sweetalert2";
-import { CalendarDays, Package, Pencil, Search, Tag, Trash2 } from "lucide-react";
+import { ArrowRight, CalendarDays, Package, Pencil, Search, Tag, Trash2 } from "lucide-react";
 import useCategories from "../hooks/useCategories";
 import { EmptyState, ErrorState, LoadingState } from "../components/ProductStates";
 
@@ -164,7 +164,7 @@ function Categories({ product = [] }) {
               </div>
 
               <h3 className="mb-2 text-xl font-semibold text-primary-text">
-                <Link to={`/products?categoryId=${category.id}`} className="transition hover:text-accent">
+                <Link to={`/categories/${category.id}`} className="transition hover:text-accent">
                   {category.name}
                 </Link>
               </h3>
@@ -182,6 +182,14 @@ function Categories({ product = [] }) {
                   {getProductCount(category)} {getProductCount(category) === 1 ? "product" : "products"}
                 </span>
               </div>
+
+              <Link
+                to={`/categories/${category.id}`}
+                className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-accent transition hover:text-accent-warm"
+              >
+                View products in this category
+                <ArrowRight className="h-4 w-4" />
+              </Link>
 
               {isAdmin && (
                 <div className="flex gap-2">

@@ -1,23 +1,6 @@
+import { getAuthHeaders, handleResponse } from "./apiClient";
+
 const BASE_URL = "/api/categories";
-
-function getAuthHeaders() {
-  const token = localStorage.getItem("token");
-
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  };
-}
-
-async function handleResponse(response) {
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(data?.message || "Request failed");
-  }
-
-  return data;
-}
 
 export async function getCategories() {
   const response = await fetch(`${BASE_URL}?sort=name&order=asc&limit=100`, {

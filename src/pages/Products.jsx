@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { LoadingState, ErrorState, EmptyState } from "../components/ProductStates";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
 
 function Products({ product = [], isLoading, error, deletedProduct }) {
@@ -10,13 +10,6 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState(() => searchParams.get("categoryId") || "all");
-
-  useEffect(() => {
-    const categoryId = searchParams.get("categoryId");
-    if (categoryId) {
-      setCategoryFilter(categoryId);
-    }
-  }, [searchParams]);
 
   const categoryOptions = product.reduce((options, item) => {
     if (item.category_id && !options.some((category) => category.id === item.category_id)) {
