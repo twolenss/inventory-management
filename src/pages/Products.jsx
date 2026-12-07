@@ -1,22 +1,47 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { LoadingState, ErrorState, EmptyState } from "../components/ProductStates";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 
 function Products({ product = [], isLoading, error, deletedProduct }) {
   const isUser = JSON.parse(localStorage.getItem("user"));
   const isAdmin = isUser?.role === "admin";
+  const [searchParams] = useSearchParams();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState(() => searchParams.get("categoryId") || "all");
 
-  // COMMENT: Filtering by name only since other fields might not exist in the data
+  useEffect(() => {
+    const categoryId = searchParams.get("categoryId");
+    if (categoryId) {
+      setCategoryFilter(categoryId);
+    }
+  }, [searchParams]);
+
+  const categoryOptions = product.reduce((options, item) => {
+    if (item.category_id && !options.some((category) => category.id === item.category_id)) {
+      options.push({
+        id: item.category_id,
+        name: item.category_name || `Category ${item.category_id}`,
+      });
+    }
+    return options;
+  }, []).sort((a, b) => a.name.localeCompare(b.name));
+
+  const hasUncategorizedProducts = product.some((item) => !item.category_id);
+
   const filteredProd = product.filter((item) => {
     const matchesSearch = (item.name || "").toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSearch;
+    const matchesCategory =
+      categoryFilter === "all" ||
+      (categoryFilter === "uncategorized" ? !item.category_id : Number(item.category_id) === Number(categoryFilter));
+
+    return matchesSearch && matchesCategory;
   });
 
   const resetFilters = () => {
     setSearchQuery("");
+    setCategoryFilter("all");
   };
 
   const handleDelete = (id) => {
@@ -29,16 +54,25 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
       cancelButtonColor: "#6c757d",
       confirmButtonText: "Delete",
       cancelButtonText: "Cancel",
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        deletedProduct?.(id);
+        try {
+          await deletedProduct?.(id);
 
-        Swal.fire({
-          title: "Deleted!",
-          text: "The product has been deleted.",
-          icon: "success",
-          confirmButtonColor: "#3085d6",
-        });
+          await Swal.fire({
+            title: "Deleted!",
+            text: "The product has been deleted.",
+            icon: "success",
+            confirmButtonColor: "#3085d6",
+          });
+        } catch (deleteError) {
+          await Swal.fire({
+            title: "Error!",
+            text: deleteError.message || "Failed to delete product.",
+            icon: "error",
+            confirmButtonColor: "#d33",
+          });
+        }
       }
     });
   };
@@ -52,7 +86,19 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
   }
 
   if (product.length === 0) {
-    return <EmptyState />;
+    return (
+      <div className="space-y-6 p-2 md:p-4">
+        <div className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-3xl font-bold text-primary-text">Products</h2>
+          {isAdmin && (
+            <Link to="/products/add" className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2.5 font-medium text-primary-text transition hover:bg-[#e4b521]">
+              Add Product
+            </Link>
+          )}
+        </div>
+        <EmptyState title="No products yet" message="Add your first product to start building inventory." />
+      </div>
+    );
   }
 
   return (
@@ -69,14 +115,27 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
 
       {/* Search */}
       <div className="rounded-2xl bg-surface p-4 shadow-sm">
-        <div className="mb-4">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row">
           <input
             type="text"
             placeholder="Search products by name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-md border border-border bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="w-full rounded-md border border-border bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 sm:flex-1"
           />
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="w-full rounded-md border border-border bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-64"
+          >
+            <option value="all">All categories</option>
+            {categoryOptions.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+            {hasUncategorizedProducts && <option value="uncategorized">Uncategorized</option>}
+          </select>
         </div>
 
         <div className="flex flex-wrap gap-3">
@@ -108,13 +167,10 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
                   <span className="text-lg font-semibold text-primary-text">₱{products.price}</span>
                 </div>
 
-                {/* COMMENT: These fields might exist in old data but are not saved in new submissions */}
-                {products.category && (
-                  <div className="flex justify-between">
-                    <span className="text-sm font-medium text-secondary-text">Category:</span>
-                    <span className="text-sm text-primary-text">{products.category}</span>
-                  </div>
-                )}
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium text-secondary-text">Category:</span>
+                  <span className="text-sm text-primary-text">{products.category_name || "Uncategorized"}</span>
+                </div>
 
                 {products.stock !== undefined && (
                   <div className="flex justify-between">
@@ -132,7 +188,7 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
 
                 {/* COMMENT: Note about data structure */}
                 <div className="mt-2 pt-2 border-t border-border/30">
-                  <p className="text-xs text-secondary-text/70">Note: Only name and price are saved for new products</p>
+                  <p className="text-xs text-secondary-text/70">Name, price, and category are saved for new products</p>
                 </div>
               </div>
 

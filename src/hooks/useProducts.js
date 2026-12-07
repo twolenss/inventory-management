@@ -32,7 +32,7 @@ const useProducts = (token) => {
 
   const updProduct = async (product, id) => {
     const updatedProduct = await updateProduct(product, id);
-    setProduct((prev) => prev.map((e) => (e.id === id ? updatedProduct : e)));
+    setProduct((prev) => prev.map((e) => (e.id === Number(id) ? updatedProduct : e)));
     return updatedProduct;
   };
 

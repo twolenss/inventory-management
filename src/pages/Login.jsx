@@ -23,7 +23,7 @@ function Login({ onLogin }) {
       localStorage.setItem("user", JSON.stringify(data.user));
       onLogin(data.token);
 
-      navigate("/", { replace: true });
+      navigate("/app", { replace: true });
     } catch (error) {
       setError(error.message);
     } finally {

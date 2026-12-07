@@ -8,16 +8,28 @@ function getAuthHeaders() {
   };
 }
 async function handleResponse(response) {
+  const data = await response.json().catch(() => null);
+
   if (!response.ok) {
-    throw new Error("Request Failed");
+    throw new Error(data?.message || "Request failed");
   }
   if (response.status === 204) return null;
 
-  return response.json();
+  return data;
 }
 
-export async function getProducts() {
-  const response = await fetch(`${BASE_URL}?sort=id&order=desc&limit=100`, {
+export async function getProducts(categoryId) {
+  const params = new URLSearchParams({
+    sort: "id",
+    order: "desc",
+    limit: "100",
+  });
+
+  if (categoryId) {
+    params.set("categoryId", categoryId);
+  }
+
+  const response = await fetch(`${BASE_URL}?${params}`, {
     headers: getAuthHeaders(),
   });
   return handleResponse(response);

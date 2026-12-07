@@ -63,6 +63,10 @@ function ProductsDetails() {
               <p className="text-sm font-medium text-secondary-text">Price</p>
               <p className="text-2xl font-bold text-primary-text">₱{product.price}</p>
             </div>
+            <div>
+              <p className="text-sm font-medium text-secondary-text">Category</p>
+              <p className="text-lg font-semibold text-primary-text">{product.category_name || "Uncategorized"}</p>
+            </div>
           </div>
         </div>
 

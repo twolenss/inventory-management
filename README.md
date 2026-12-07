@@ -65,16 +65,18 @@ Open the address Vite displays, usually `http://localhost:5173`.
 | `/products/:id` | Product details. |
 | `/products/:id/edit` | Admin-only product editor. |
 | `/categories` | Product categories. |
+| `/categories/add` | Admin-only category creation. |
+| `/categories/:id/edit` | Admin-only category editor. |
 
 ## Project structure
 
 ```text
 src/
 ├── components/   # Shared UI and route guards
-├── hooks/        # Product data hooks
+├── hooks/        # Product and category data hooks
 ├── layout/       # Main authenticated app layout
 ├── pages/        # Login, register, dashboard, and inventory pages
-├── services/     # Product API requests
+├── services/     # Product and category API requests
 ├── styles/       # Design-system helpers
 ├── App.jsx       # Router configuration
 └── index.css     # Global styles and Tailwind theme
