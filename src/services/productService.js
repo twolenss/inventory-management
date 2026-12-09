@@ -19,6 +19,13 @@ export async function getProducts(categoryId) {
   return handleResponse(response);
 }
 
+export async function getInventoryStats() {
+  const response = await fetch(`${BASE_URL}/stats`, {
+    headers: getAuthHeaders(),
+  });
+  return handleResponse(response);
+}
+
 export async function getSingleProduct(id) {
   const response = await fetch(`${BASE_URL}/${id}`, {
     headers: getAuthHeaders(),

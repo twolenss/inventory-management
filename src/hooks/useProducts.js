@@ -1,10 +1,20 @@
-import { getProducts, createProduct, updateProduct, deleteProduct } from "../services/productService";
+import { getProducts, getInventoryStats, createProduct, updateProduct, deleteProduct } from "../services/productService";
 import { useEffect, useState } from "react";
 
 const useProducts = (token) => {
   const [product, setProduct] = useState([]);
+  const [stats, setStats] = useState(null);
   const [error, setError] = useState(null);
   const [isLoading, setLoading] = useState(true);
+
+  const refreshStats = async () => {
+    try {
+      const statsData = await getInventoryStats();
+      setStats(statsData.stats);
+    } catch (statsError) {
+      console.error("Failed to refresh inventory stats", statsError);
+    }
+  };
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -12,7 +22,15 @@ const useProducts = (token) => {
         setLoading(true);
         setError(null);
         const data = await getProducts();
-        setProduct(data.products)
+        setProduct(data.products);
+
+        try {
+          const statsData = await getInventoryStats();
+          setStats(statsData.stats);
+        } catch (statsError) {
+          console.error("Failed to load inventory stats", statsError);
+          setStats(null);
+        }
       } catch (err) {
         setError(err.message || "An error occurred while fetching products");
       } finally {
@@ -27,12 +45,14 @@ const useProducts = (token) => {
   const createdProduct = async (product) => {
     const createdProduct = await createProduct(product);
     setProduct((prevProduct) => [...prevProduct, createdProduct.product]);
+    await refreshStats();
     return createdProduct;
   };
 
   const updProduct = async (product, id) => {
     const updatedProduct = await updateProduct(product, id);
     setProduct((prev) => prev.map((e) => (e.id === Number(id) ? updatedProduct : e)));
+    await refreshStats();
     return updatedProduct;
   };
 
@@ -40,13 +60,14 @@ const useProducts = (token) => {
     try {
       const delProduct = await deleteProduct(id);
       setProduct((prev) => prev.filter((item) => item.id !== id));
+      await refreshStats();
       return delProduct;
     } catch (err) {
       setError(err.message || "Failed to delete product");
       throw err;
     }
   };
-  return { product, error, isLoading, createdProduct, updProduct, deletedProduct };
+  return { product, stats, error, isLoading, createdProduct, updProduct, deletedProduct };
 };
 
 export default useProducts;

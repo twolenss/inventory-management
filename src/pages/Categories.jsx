@@ -38,7 +38,7 @@ function Categories({ product = [] }) {
     return counts;
   }, {});
 
-  const getProductCount = (category) => productCounts[category.id] || 0;
+  const getProductCount = (category) => category.product_count ?? productCounts[category.id] ?? 0;
 
   const filteredCategories = categories.filter((category) => {
     const query = searchQuery.toLowerCase();

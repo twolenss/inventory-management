@@ -7,6 +7,7 @@ A responsive web application for managing product inventory. It includes authent
 - User registration and login
 - Protected application routes
 - Admin-only product creation and editing
+- Dashboard inventory metrics, stock status, and category assignment
 - Dashboard, inventory, product detail, and category views
 - Responsive desktop and mobile navigation
 - Local REST-style development data service
@@ -79,6 +80,7 @@ src/
 ├── pages/        # Login, register, dashboard, and inventory pages
 ├── services/     # Product and category API requests
 ├── styles/       # Design-system helpers
+├── utils/        # Inventory calculation helpers
 ├── App.jsx       # Router configuration
 └── index.css     # Global styles and Tailwind theme
 

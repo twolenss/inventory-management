@@ -19,7 +19,7 @@ import AdminRoutes from "../src/components/AdminRoutes";
 
 function App() {
   const [token, setToken] = useState(() => localStorage.getItem("token"));
-  const { product, error, isLoading, updProduct, createdProduct, deletedProduct } = useProducts(token);
+  const { product, stats, error, isLoading, updProduct, createdProduct, deletedProduct } = useProducts(token);
 
   return (
     <BrowserRouter>
@@ -35,7 +35,7 @@ function App() {
           }
         >
           {" "}
-          <Route index element={<Dashboard product={product} />} />
+          <Route index element={<Dashboard product={product} stats={stats} />} />
           <Route path="products">
             <Route index element={<Products product={product} error={error} isLoading={isLoading} deletedProduct={deletedProduct} />} />
             <Route path=":id" element={<ProductsDetails />} />

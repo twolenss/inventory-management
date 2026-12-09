@@ -2,6 +2,16 @@ import { Link, useSearchParams } from "react-router-dom";
 import { LoadingState, ErrorState, EmptyState } from "../components/ProductStates";
 import { useState } from "react";
 import Swal from "sweetalert2";
+import { getStockStatus } from "../utils/inventoryStats";
+
+function StockBadge({ quantity }) {
+  const status = getStockStatus(quantity);
+  return (
+    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${status.className}`}>
+      {status.label}
+    </span>
+  );
+}
 
 function Products({ product = [], isLoading, error, deletedProduct }) {
   const isUser = JSON.parse(localStorage.getItem("user"));
@@ -24,7 +34,11 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
   const hasUncategorizedProducts = product.some((item) => !item.category_id);
 
   const filteredProd = product.filter((item) => {
-    const matchesSearch = (item.name || "").toLowerCase().includes(searchQuery.toLowerCase());
+    const query = searchQuery.toLowerCase();
+    const matchesSearch =
+      (item.name || "").toLowerCase().includes(query) ||
+      (item.description || "").toLowerCase().includes(query) ||
+      (item.supplier || "").toLowerCase().includes(query);
     const matchesCategory =
       categoryFilter === "all" ||
       (categoryFilter === "uncategorized" ? !item.category_id : Number(item.category_id) === Number(categoryFilter));
@@ -152,36 +166,32 @@ function Products({ product = [], isLoading, error, deletedProduct }) {
           {filteredProd.map((products) => (
             <div key={products.id} className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-border/80">
               <h3 className="mb-2 text-xl font-semibold text-primary-text">{products.name}</h3>
+              <p className="mb-4 line-clamp-2 text-sm text-secondary-text">
+                {products.description || "No description provided."}
+              </p>
 
-              {/* COMMENT: Showing product details - note that only id, name, and price are saved */}
               <div className="mb-4 space-y-2">
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-secondary-text">Price:</span>
                   <span className="text-lg font-semibold text-primary-text">₱{products.price}</span>
                 </div>
 
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium text-secondary-text">Stock:</span>
+                  <span className="flex items-center gap-2 text-sm text-primary-text">
+                    <StockBadge quantity={products.stock_quantity} />
+                    <span>{Number(products.stock_quantity) || 0} units</span>
+                  </span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium text-secondary-text">Supplier:</span>
+                  <span className="text-sm text-primary-text">{products.supplier || "—"}</span>
+                </div>
+
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-secondary-text">Category:</span>
                   <span className="text-sm text-primary-text">{products.category_name || "Uncategorized"}</span>
-                </div>
-
-                {products.stock !== undefined && (
-                  <div className="flex justify-between">
-                    <span className="text-sm font-medium text-secondary-text">Stock:</span>
-                    <span className="text-sm text-primary-text">{products.stock} units</span>
-                  </div>
-                )}
-
-                {products.supplier && (
-                  <div className="flex justify-between">
-                    <span className="text-sm font-medium text-secondary-text">Supplier:</span>
-                    <span className="text-sm text-primary-text">{products.supplier}</span>
-                  </div>
-                )}
-
-                {/* COMMENT: Note about data structure */}
-                <div className="mt-2 pt-2 border-t border-border/30">
-                  <p className="text-xs text-secondary-text/70">Name, price, and category are saved for new products</p>
                 </div>
               </div>
 

@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { LoadingState, ErrorState, EmptyState } from "../components/ProductStates";
 import { useEffect, useState } from "react";
 import { getSingleProduct } from "../services/productService";
+import { getStockStatus } from "../utils/inventoryStats";
 
 function ProductsDetails() {
   const { id } = useParams();
@@ -47,11 +48,12 @@ function ProductsDetails() {
     return <EmptyState />;
   }
 
+  const stockStatus = getStockStatus(product.stock_quantity);
+
   return (
     <div className="mx-auto max-w-2xl rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-border sm:p-8">
       <h1 className="mb-6 text-3xl font-bold text-primary-text">{product.name}</h1>
 
-      {/* COMMENT: Simplified product details - products now only have id, name, and price */}
       <div className="space-y-6">
         <div className="rounded-lg bg-background p-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -67,12 +69,25 @@ function ProductsDetails() {
               <p className="text-sm font-medium text-secondary-text">Category</p>
               <p className="text-lg font-semibold text-primary-text">{product.category_name || "Uncategorized"}</p>
             </div>
+            <div>
+              <p className="text-sm font-medium text-secondary-text">Stock</p>
+              <p className="flex items-center gap-2 text-lg font-semibold text-primary-text">
+                <span className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${stockStatus.className}`}>
+                  {stockStatus.label}
+                </span>
+                {Number(product.stock_quantity) || 0} units
+              </p>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-secondary-text">Supplier</p>
+              <p className="text-lg font-semibold text-primary-text">{product.supplier || "—"}</p>
+            </div>
           </div>
         </div>
 
         <div className="rounded-lg bg-background p-4">
-          <p className="text-sm font-medium text-secondary-text mb-2">Product Information</p>
-          <p className="text-primary-text">This product follows the simplified inventory structure with only essential information.</p>
+          <p className="mb-2 text-sm font-medium text-secondary-text">Description</p>
+          <p className="text-primary-text">{product.description || "No description provided."}</p>
         </div>
       </div>
 

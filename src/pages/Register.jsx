@@ -143,7 +143,7 @@ function Register() {
                 required
                 value={form.confirmPassword}
                 onChange={updateField}
-                placeholder="Repeat your password"
+                placeholder="Confirm password"
                 className="w-full rounded-lg border border-border bg-background px-10 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
               />
             </div>
@@ -160,7 +160,7 @@ function Register() {
           </button>
 
           <p className="text-center text-sm text-secondary-text">
-            Already have an account?{" "}
+            Already registered?{" "}
             <Link to="/login" className="font-semibold text-primary-text hover:text-accent-warm">
               Sign in
             </Link>
