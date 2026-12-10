@@ -16,6 +16,16 @@ const useProducts = (token) => {
     }
   };
 
+  const refreshProducts = async () => {
+    try {
+      const data = await getProducts();
+      setProduct(data.products);
+      await refreshStats();
+    } catch (err) {
+      setError(err.message || "An error occurred while refreshing products");
+    }
+  };
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -67,7 +77,7 @@ const useProducts = (token) => {
       throw err;
     }
   };
-  return { product, stats, error, isLoading, createdProduct, updProduct, deletedProduct };
+  return { product, stats, error, isLoading, createdProduct, updProduct, deletedProduct, refreshProducts };
 };
 
 export default useProducts;

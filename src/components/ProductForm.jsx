@@ -2,18 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { getCategories } from "../services/categoryService";
-import { 
-  ArrowLeft, 
-  Box,
-  FileText,
-  Package, 
-  PhilippinePeso,
-  Save,
-  Tag,
-  Truck,
-  X,
-  AlertCircle
-} from "lucide-react";
+import { ArrowLeft, Box, FileText, Package, PhilippinePeso, Save, Tag, Truck, X, AlertCircle } from "lucide-react";
 
 // Separate InputField component outside of ProductForm to prevent recreation
 const InputField = ({ id, label, icon: Icon, type = "text", value, onChange, placeholder, error, ...props }) => (
@@ -28,7 +17,7 @@ const InputField = ({ id, label, icon: Icon, type = "text", value, onChange, pla
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`w-full rounded-xl border ${error ? 'border-red-300' : 'border-border'} bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20`}
+        className={`w-full rounded-xl border ${error ? "border-red-300" : "border-border"} bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20`}
         rows="4"
         {...props}
       />
@@ -39,7 +28,7 @@ const InputField = ({ id, label, icon: Icon, type = "text", value, onChange, pla
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`w-full rounded-xl border ${error ? 'border-red-300' : 'border-border'} bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20`}
+        className={`w-full rounded-xl border ${error ? "border-red-300" : "border-border"} bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20`}
         {...props}
       />
     )}
@@ -63,7 +52,7 @@ const SelectField = ({ id, label, icon: Icon, value, onChange, error, children, 
       value={value}
       onChange={onChange}
       disabled={disabled}
-      className={`w-full rounded-xl border ${error ? 'border-red-300' : 'border-border'} bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60`}
+      className={`w-full rounded-xl border ${error ? "border-red-300" : "border-border"} bg-background px-4 py-3 text-primary-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60`}
       {...props}
     >
       {children}
@@ -81,7 +70,7 @@ function ProductForm({ mode = "add", initialData = null, onSubmit }) {
   const [name, setName] = useState(() => initialData?.name ?? "");
   const [description, setDescription] = useState(() => initialData?.description ?? "");
   const [categoryId, setCategoryId] = useState(() => initialData?.category_id?.toString() ?? "");
- const [price, setPrice] = useState(() => initialData?.price?.toString() ?? "");
+  const [price, setPrice] = useState(() => initialData?.price?.toString() ?? "");
   const [stock, setStock] = useState(() => initialData?.stock_quantity?.toString() ?? "0");
   const [supplier, setSupplier] = useState(() => initialData?.supplier ?? "");
   const [categories, setCategories] = useState([]);
@@ -123,11 +112,11 @@ function ProductForm({ mode = "add", initialData = null, onSubmit }) {
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (!name.trim()) newErrors.name = "Product name is required";
     if (!price || Number(price) <= 0) newErrors.price = "Price must be greater than 0";
     if (!categoryId) newErrors.categoryId = "Category is required";
-    if (stock.trim() !== "") {
+    if (mode === "add" && stock.trim() !== "") {
       const stockNumber = Number(stock);
       if (!Number.isInteger(stockNumber) || stockNumber < 0) {
         newErrors.stock = "Stock quantity must be a non-negative integer";
@@ -136,7 +125,7 @@ function ProductForm({ mode = "add", initialData = null, onSubmit }) {
     if (supplier.trim().length > 100) {
       newErrors.supplier = "Supplier must be 100 characters or fewer";
     }
-    
+
     return newErrors;
   };
 
@@ -157,7 +146,7 @@ function ProductForm({ mode = "add", initialData = null, onSubmit }) {
         confirmButtonColor: "#d33",
         cancelButtonColor: "#6c757d",
         confirmButtonText: "Yes, discard",
-        cancelButtonText: "No, stay"
+        cancelButtonText: "No, stay",
       }).then((result) => {
         if (result.isConfirmed) {
           navigate("/products");
@@ -170,13 +159,13 @@ function ProductForm({ mode = "add", initialData = null, onSubmit }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    
+
     const validationErrors = validateForm();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
-    
+
     setErrors({});
     setIsSubmitting(true);
 
@@ -190,16 +179,19 @@ function ProductForm({ mode = "add", initialData = null, onSubmit }) {
       price: Number(price),
       category_id: Number(categoryId),
       description: description.trim() || null,
-      stock_quantity: stock.trim() === "" ? 0 : Number(stock),
       supplier: supplier.trim() || null,
     };
+
+    if (mode === "add") {
+      data.stock_quantity = stock.trim() === "" ? 0 : Number(stock);
+    }
 
     console.log("Submitting form data:", data);
 
     try {
       // Call the onSubmit prop function
-const createdProduct = await onSubmit(data);
-console.log("Saved product from API:", createdProduct.product || createdProduct);
+      const createdProduct = await onSubmit(data);
+      console.log("Saved product from API:", createdProduct.product || createdProduct);
       // Show success message
       await Swal.fire({
         title: "Success!",
@@ -217,10 +209,9 @@ console.log("Saved product from API:", createdProduct.product || createdProduct)
         setStock("0");
         setSupplier("");
       }
-      
+
       // Navigate back to products page
       navigate("/products");
-      
     } catch (error) {
       console.error("Form submission error:", error);
       await Swal.fire({
@@ -251,10 +242,7 @@ console.log("Saved product from API:", createdProduct.product || createdProduct)
           </button>
           <div>
             <h1 className="text-2xl font-bold text-primary-text">{pageTitle}</h1>
-            <p className="text-sm text-secondary-text">
-              {isAddMode ? "Fill in product details" : "Update product information"}
-            </p>
-           
+            <p className="text-sm text-secondary-text">{isAddMode ? "Fill in product details" : "Update product information"}</p>
           </div>
         </div>
       </div>
@@ -315,7 +303,7 @@ console.log("Saved product from API:", createdProduct.product || createdProduct)
 
           <InputField
             id="stock"
-            label="Stock Quantity"
+            label={isAddMode ? "Initial Stock Quantity" : "Current Stock"}
             icon={Box}
             type="number"
             value={stock}
@@ -324,6 +312,7 @@ console.log("Saved product from API:", createdProduct.product || createdProduct)
             min="0"
             step="1"
             error={errors.stock}
+            disabled={!isAddMode}
           />
 
           <InputField
@@ -391,7 +380,7 @@ console.log("Saved product from API:", createdProduct.product || createdProduct)
             </div>
           </div>
         </div>
-        
+
         <div className="rounded-xl bg-amber-50 p-4 ring-1 ring-amber-100">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-amber-100 p-2">
@@ -399,11 +388,11 @@ console.log("Saved product from API:", createdProduct.product || createdProduct)
             </div>
             <div>
               <p className="text-sm font-medium text-amber-800">Note</p>
-              <p className="text-xs text-amber-700">Stock defaults to 0 and cannot be negative</p>
+              <p className="text-xs text-amber-700">Stock changes are tracked as transactions</p>
             </div>
           </div>
         </div>
-        
+
         <div className="rounded-xl bg-green-50 p-4 ring-1 ring-green-100">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-green-100 p-2">

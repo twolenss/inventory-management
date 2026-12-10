@@ -32,6 +32,22 @@ export async function getSingleProduct(id) {
   });
   return handleResponse(response);
 }
+export async function getProductTransactions(id) {
+  const response = await fetch(`${BASE_URL}/${id}/transactions`, {
+    headers: getAuthHeaders(),
+  });
+  return handleResponse(response);
+}
+
+export async function createProductTransaction(id, transaction) {
+  const response = await fetch(`${BASE_URL}/${id}/transactions`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify(transaction),
+  });
+  return handleResponse(response);
+}
+
 export async function createProduct(product) {
   const response = await fetch(BASE_URL, {
     method: "POST",

@@ -3,8 +3,9 @@ import { LoadingState, ErrorState, EmptyState } from "../components/ProductState
 import { useEffect, useState } from "react";
 import { getSingleProduct } from "../services/productService";
 import { getStockStatus } from "../utils/inventoryStats";
+import StockTransactionPanel from "../components/StockTransactionPanel";
 
-function ProductsDetails() {
+function ProductsDetails({ onInventoryChange }) {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [error, setError] = useState(null);
@@ -89,6 +90,15 @@ function ProductsDetails() {
           <p className="mb-2 text-sm font-medium text-secondary-text">Description</p>
           <p className="text-primary-text">{product.description || "No description provided."}</p>
         </div>
+
+        <StockTransactionPanel
+          productId={product.id}
+          isAdmin={isAdmin}
+          onTransactionComplete={(updatedProduct) => {
+            setProduct(updatedProduct);
+            onInventoryChange?.();
+          }}
+        />
       </div>
 
       <div className="mt-8 flex flex-wrap gap-4">
